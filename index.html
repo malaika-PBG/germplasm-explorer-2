@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Germplasm Explorer 2.0 — Aegilops tauschii &amp; Wheat Germplasm</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --green:#2e6b34; --green-dark:#1e4d24; --wheat:#c9a227; --bg:#f7f5ef; --card:#ffffff;
+    --ink:#22281f; --muted:#6b7263; --line:#ddd8c8; --badge:#eef3e6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;padding:28px 20px 20px}
+  header h1{margin:0 0 6px;font-size:30px;letter-spacing:.3px}
+  header p{margin:2px 0;opacity:.92}
+  header .by{font-style:italic}
+  #statsline{margin-top:10px;font-size:14px;background:rgba(255,255,255,.14);display:inline-block;padding:6px 12px;border-radius:20px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:500}
+  nav button{font-family:inherit;font-size:15px;padding:8px 16px;border:1px solid var(--green);background:#fff;color:var(--green-dark);border-radius:20px;cursor:pointer}
+  nav button.active{background:var(--green);color:#fff}
+  main{max-width:1150px;margin:0 auto;padding:18px 16px 50px}
+  .view{display:none}.view.active{display:block}
+  .controls{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+  .controls input[type=text]{width:100%;padding:10px 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;font-family:inherit}
+  .frow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+  .frow select{padding:8px;font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .frow label{font-size:14px;color:var(--muted)}
+  .chk{font-size:14px;color:var(--ink)}
+  #count{font-size:14px;color:var(--muted);margin:4px 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;transition:box-shadow .15s}
+  .card:hover{box-shadow:0 4px 14px rgba(30,77,36,.18)}
+  .card h3{margin:0 0 4px;font-size:19px;color:var(--green-dark)}
+  .card .sci{font-style:italic;color:var(--muted);font-size:14px;margin-bottom:8px}
+  .card .row{font-size:14px;margin:3px 0}
+  .badge{display:inline-block;background:var(--badge);border:1px solid var(--line);color:var(--green-dark);font-size:12px;padding:2px 8px;border-radius:12px;margin:2px 3px 2px 0}
+  .badge.res{background:#f7e8c9;border-color:var(--wheat);color:#7a5c00}
+  #map{height:480px;border-radius:10px;border:1px solid var(--line)}
+  .note{font-size:13px;color:var(--muted);margin-top:8px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+  th{width:220px;color:var(--green-dark);background:var(--badge);font-weight:normal}
+  .gene-card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--wheat);border-radius:10px;padding:16px;margin-bottom:14px}
+  .gene-card h3{margin:0 0 6px;color:var(--green-dark);font-size:21px}
+  .gene-card p{margin:4px 0;font-size:15px}
+  .modal{position:fixed;inset:0;background:rgba(20,30,18,.55);display:none;z-index:1000;overflow:auto}
+  .modal.open{display:block}
+  .modal-box{background:#fff;max-width:760px;margin:30px auto;border-radius:12px;padding:22px}
+  .modal-box h2{margin:0 0 4px;color:var(--green-dark)}
+  .close{float:right;font-size:22px;background:none;border:none;cursor:pointer;color:var(--muted)}
+  a{color:var(--green)}
+  .disc{background:#fdf6dd;border:1px solid var(--wheat);border-radius:10px;padding:12px 16px;font-size:14px}
+  .svgwrap{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;text-align:center}
+  footer{border-top:1px solid var(--line);padding:16px 20px;font-size:13px;color:var(--muted);text-align:center}
+  @media(max-width:600px){header h1{font-size:24px} th{width:140px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Germplasm Explorer 2.0</h1>
+  <p><em>Aegilops tauschii</em> — the D-genome donor of bread wheat — and wheat germplasm, from genebank passport data</p>
+  <p class="by">By Malaika — BSc (Hons) Agriculture, Plant Breeding &amp; Genetics, University of the Punjab</p>
+  <div id="statsline">Loading data…</div>
+</header>
+<nav>
+  <button data-view="browse" class="active">Browse Accessions</button>
+  <button data-view="compare">Compare</button>
+  <button data-view="stats">Stats</button>
+  <button data-view="mapview">Collecting-Site Map</button>
+  <button data-view="resistance">Resistance Evidence</button>
+  <button data-view="genes">Gene Corner</button>
+  <button data-view="about">About &amp; Sources</button>
+</nav>
+<main>
+  <section id="browse" class="view active">
+    <div class="controls">
+      <input type="text" id="q" placeholder="Search by accession number, other ID, name, country or site… (e.g. TA10171, CPI 110672, Turkmenistan)">
+      <div class="frow">
+        <label>Lineage <select id="f-lineage"><option value="">All</option><option>L1</option><option>L2</option><option>L3</option></select></label>
+        <label>Country of origin <select id="f-country"><option value="">All</option></select></label>
+        <label>Holding institute <select id="f-inst"><option value="">All</option></select></label>
+        <label>Sort <select id="f-sort"><option value="acc">Accession number</option><option value="pdci">PDCI (high first)</option><option value="country">Country</option></select></label>
+        <label class="chk"><input type="checkbox" id="f-coords"> Has coordinates</label>
+        <label class="chk"><input type="checkbox" id="f-res"> Has resistance evidence</label>
+      </div>
+    </div>
+    <div id="count"></div>
+    <div class="grid" id="cards"></div>
+  </section>
+  <section id="compare" class="view">
+    <p>Pick two or three accessions to compare side by side. Only published traits are compared — resistance appears only where a paper reports it for that accession.</p>
+    <div class="controls">
+      <div class="frow">
+        <label>Accession 1 <select id="cmp-a"></select></label>
+        <label>Accession 2 <select id="cmp-b"></select></label>
+        <label>Accession 3 (optional) <select id="cmp-c"><option value="">— none —</option></select></label>
+      </div>
+    </div>
+    <div id="cmp-table"></div>
+  </section>
+  <section id="stats" class="view">
+    <h2 style="color:var(--green-dark);margin-top:0">Collection at a glance</h2>
+    <div id="stats-body"></div>
+    <p class="note">All numbers are computed from the records in this app: the full Core set of 41 Genesys-matched accessions from the 46-accession pangenome panel, plus 12 Saudi-origin wheat landraces.</p>
+  </section>
+  <section id="mapview" class="view">
+    <div id="map"></div>
+    <p class="note">Only accessions whose Genesys record carries coordinates are pinned. Records without coordinates are never placed by estimate.</p>
+  </section>
+  <section id="resistance" class="view">
+    <p>Resistance is stated <strong>only</strong> where a published paper reports it for that exact accession. Every other accession in this app is <em>Not tested / unknown</em> — absence of a claim here means no published evidence was found, not that the accession is susceptible.</p>
+    <div id="res-list"></div>
+  </section>
+  <section id="genes" class="view">
+    <p>Four cloned wheat rust-resistance genes linked to the research of Prof. Simon Krattinger and Prof. Brande Wulff (KAUST). Every fact below carries its paper and DOI.</p>
+    <div id="gene-list"></div>
+    <div class="svgwrap">
+      <h3 style="margin-top:0;color:var(--green-dark)">Two ways a resistance protein can be built</h3>
+      <svg width="100%" height="150" viewBox="0 0 700 150" role="img" aria-label="Mechanism diagram">
+        <rect x="30" y="45" width="130" height="34" rx="8" fill="#2e6b34"/>
+        <rect x="165" y="45" width="130" height="34" rx="8" fill="#7fae6d"/>
+        <text x="95" y="67" fill="#fff" font-size="14" text-anchor="middle">Kinase 1</text>
+        <text x="230" y="67" fill="#fff" font-size="14" text-anchor="middle">Kinase 2</text>
+        <text x="162" y="105" font-size="13" text-anchor="middle">Tandem kinase (fusion) — Lr9, Sr62</text>
+        <rect x="400" y="45" width="80" height="34" rx="8" fill="#c9a227"/>
+        <rect x="485" y="45" width="80" height="34" rx="8" fill="#8a6d1c"/>
+        <rect x="570" y="45" width="100" height="34" rx="8" fill="#5d4a10"/>
+        <text x="440" y="67" fill="#fff" font-size="13" text-anchor="middle">CC</text>
+        <text x="525" y="67" fill="#fff" font-size="13" text-anchor="middle">BED</text>
+        <text x="620" y="67" fill="#fff" font-size="13" text-anchor="middle">NB-LRR</text>
+        <text x="535" y="105" font-size="13" text-anchor="middle">CC-BED NLR — Sr6</text>
+      </svg>
+      <p class="note">*Sr43 is a kinase fused to two DUF domains. Diagram is schematic, drawn for this app; gene facts are from the papers cited above.</p>
+    </div>
+    <div class="svgwrap">
+      <h3 style="margin-top:0;color:var(--green-dark)">Where the accessions come from: the <em>Ae. tauschii</em> lineages</h3>
+      <svg width="100%" height="120" viewBox="0 0 700 120" role="img" aria-label="Lineage diagram">
+        <rect x="270" y="8" width="160" height="30" rx="8" fill="#2e6b34"/>
+        <text x="350" y="28" fill="#fff" font-size="14" text-anchor="middle">Aegilops tauschii</text>
+        <line x1="350" y1="38" x2="120" y2="62" stroke="#6b7263"/>
+        <line x1="350" y1="38" x2="350" y2="62" stroke="#6b7263"/>
+        <line x1="350" y1="38" x2="580" y2="62" stroke="#6b7263"/>
+        <rect x="40" y="62" width="160" height="34" rx="8" fill="#7fae6d"/>
+        <rect x="270" y="62" width="160" height="34" rx="8" fill="#7fae6d"/>
+        <rect x="500" y="62" width="160" height="34" rx="8" fill="#7fae6d"/>
+        <text x="120" y="84" fill="#fff" font-size="14" text-anchor="middle">Lineage 1 (L1)</text>
+        <text x="350" y="84" fill="#fff" font-size="14" text-anchor="middle">Lineage 2 (L2)</text>
+        <text x="580" y="84" fill="#fff" font-size="14" text-anchor="middle">Lineage 3 (L3)</text>
+      </svg>
+      <p class="note">Lineages as defined in Cavalet-Giorsa et al., <em>Nature</em> 2024. 41 of the 46 accessions sequenced for that pangenome study have Genesys records and form the Core set of this app.</p>
+    </div>
+  </section>
+  <section id="about" class="view">
+    <h2 style="color:var(--green-dark)">About this app</h2>
+    <p>Germplasm Explorer 2.0 is a student portfolio web app that brings together genebank passport data for <em>Aegilops tauschii</em> — the wild relative that gave bread wheat its D genome — with the published evidence on wheat rust resistance. It is built around the research themes of Prof. Simon Krattinger and Prof. Brande Wulff at KAUST, whose groups clone resistance genes from wheat and its wild relatives.</p>
+    <p>The Core set is the 46 <em>Ae. tauschii</em> accessions selected for PacBio sequencing in the wheat pangenome study of Cavalet-Giorsa et al. (<em>Nature</em>, 2024; DOI 10.1038/s41586-024-07808-z). Of those 46, 41 have a passport record on Genesys; only those are shown as records here. The app also includes 12 Saudi-origin wheat landraces from Genesys, shown as the Additional set.</p>
+    <h3 style="color:var(--green-dark)">Data sources</h3>
+    <p>Passport data: Genesys (genesys-pgr.org), accessed 6 December 2026 — each record links to its Genesys page. Pangenome membership and lineages: Cavalet-Giorsa et al. 2024, Supplementary Table 4. Resistance claims: only the papers listed in each record. Gene Corner: the cloning papers cited on each card.</p>
+    <div class="disc"><strong>Disclaimer:</strong> This is a static demo snapshot built for study and portfolio purposes. It is not a live genebank, it is not connected to Genesys, and seed cannot be ordered through it. Where a genebank record shows no value, the field is shown as “Not recorded” — values are never estimated or invented.</div>
+  </section>
+</main>
+<div class="modal" id="modal"><div class="modal-box" id="modal-box"></div></div>
+<footer>Germplasm Explorer 2.0 — data from Genesys and published papers, accessed December 2026. Static snapshot; not a live genebank.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="genes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
