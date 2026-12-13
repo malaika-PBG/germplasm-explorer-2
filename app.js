@@ -87,6 +87,8 @@ function renderCards(){
         ${hasRes(r) ? '<span class="badge res">Resistance evidence</span>' : ''}
       </div>
     </div>`).join("") || '<p>No accessions match these filters. <button type="button" class="reset-empty">Reset filters</button></p>';
+  const emptyBtn = document.querySelector(".reset-empty");
+  if(emptyBtn) emptyBtn.addEventListener("click", resetFilters);
 }
 window.resetFilters = function(){
   $("#q").value = "";
