@@ -3,7 +3,7 @@ const GENES = [
   {
     gene: "Lr9",
     disease: "Leaf rust (Puccinia triticina)",
-    lab: "Krattinger lab (KAUST)",
+    lab: "Krattinger lab",
     source: "Aegilops umbellulata",
     chromosome_wheat: "6BL (translocation)",
     protein: "Unusual tandem kinase fusion protein",
@@ -14,7 +14,7 @@ const GENES = [
   {
     gene: "Sr43",
     disease: "Stem rust (Puccinia graminis f. sp. tritici)",
-    lab: "Wulff lab (KAUST)",
+    lab: "Wulff lab",
     source: "Thinopyrum elongatum",
     chromosome_wheat: "7D (from the 7El donor segment)",
     protein: "Kinase fused to two DUF domains",
@@ -25,7 +25,7 @@ const GENES = [
   {
     gene: "Sr62",
     disease: "Stem rust (Puccinia graminis f. sp. tritici)",
-    lab: "Wulff lab (KAUST)",
+    lab: "Wulff lab",
     source: "Aegilops sharonensis",
     chromosome_wheat: "Translocation in wheat (native chromosome 1Ssh)",
     protein: "Tandem kinase",

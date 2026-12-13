@@ -84,6 +84,7 @@
         <label>Sort <select id="f-sort"><option value="acc">Accession number</option><option value="pdci">PDCI (high first)</option><option value="country">Country</option></select></label>
         <label class="chk"><input type="checkbox" id="f-coords"> Has coordinates</label>
         <label class="chk"><input type="checkbox" id="f-res"> Has resistance evidence</label>
+        <button type="button" id="f-reset">Reset filters</button>
       </div>
     </div>
     <div id="count"></div>
@@ -114,7 +115,7 @@
     <div id="res-list"></div>
   </section>
   <section id="genes" class="view">
-    <p>Four cloned wheat rust-resistance genes linked to the research of Prof. Simon Krattinger and Prof. Brande Wulff (KAUST). Every fact below carries its paper and DOI.</p>
+    <p>Four cloned wheat rust-resistance genes linked to the research of Prof. Simon Krattinger and Prof. Brande Wulff. Every fact below carries its paper and DOI.</p>
     <div id="gene-list"></div>
     <div class="svgwrap">
       <h3 style="margin-top:0;color:var(--green-dark)">Two ways a resistance protein can be built</h3>
@@ -154,9 +155,11 @@
   </section>
   <section id="about" class="view">
     <h2 style="color:var(--green-dark)">About this app</h2>
-    <p>Germplasm Explorer 2.0 is a student portfolio web app that brings together genebank passport data for <em>Aegilops tauschii</em> — the wild relative that gave bread wheat its D genome — with the published evidence on wheat rust resistance. It is built around the research themes of Prof. Simon Krattinger and Prof. Brande Wulff at KAUST, whose groups clone resistance genes from wheat and its wild relatives.</p>
+    <p>Germplasm Explorer 2.0 is a student portfolio web app that brings together genebank passport data for <em>Aegilops tauschii</em> — the wild relative that gave bread wheat its D genome — with the published evidence on wheat rust resistance. It is built around the research themes of Prof. Simon Krattinger and Prof. Brande Wulff, whose groups clone resistance genes from wheat and its wild relatives.</p>
     <p>The Core set is the 46 <em>Ae. tauschii</em> accessions selected for PacBio sequencing in the wheat pangenome study of Cavalet-Giorsa et al. (<em>Nature</em>, 2024; DOI 10.1038/s41586-024-07808-z). Of those 46, 41 have a passport record on Genesys; only those are shown as records here. The app also includes 12 Saudi-origin wheat landraces from Genesys, shown as the Additional set.</p>
-    <h3 style="color:var(--green-dark)">About the author</h3> <p>I am Malaika, a final-year BSc (Hons) Agriculture student in Plant Breeding and Genetics at the University of the Punjab, Lahore. I built this app to bring together two things I care about: genebank data and wheat rust resistance. Pakistan's wheat farmers face rust diseases every season, and the resistance genes that protect wheat often come from wild relatives like <em>Aegilops tauschii</em>, preserved in genebanks. Germplasm Explorer 2.0 presents the passport data of the <em>Ae. tauschii</em> pangenome panel alongside Saudi-origin wheat landraces, and connects them with the resistance-gene research of Prof. Simon Krattinger and Prof. Brande Wulff, whose work I hope to learn from. After my studies, I plan to return and work for wheat improvement in Pakistan.</p> <h3 style="color:var(--green-dark)">Data sources</h3>
+    <h3 style="color:var(--green-dark)">About the author</h3>
+    <p>I am Malaika, a final-year BSc (Hons) Agriculture student in Plant Breeding and Genetics at the University of the Punjab, Lahore. I built this app to bring together two things I care about: genebank data and wheat rust resistance. Pakistan's wheat farmers face rust diseases every season, and the resistance genes that protect wheat often come from wild relatives like <em>Aegilops tauschii</em>, preserved in genebanks. Germplasm Explorer 2.0 presents the passport data of the <em>Ae. tauschii</em> pangenome panel alongside Saudi-origin wheat landraces, and connects them with published resistance-gene research.</p>
+    <h3 style="color:var(--green-dark)">Data sources</h3>
     <p>Passport data: Genesys (genesys-pgr.org), accessed 6 December 2026 — each record links to its Genesys page. Pangenome membership and lineages: Cavalet-Giorsa et al. 2024, Supplementary Table 4. Resistance claims: only the papers listed in each record. Gene Corner: the cloning papers cited on each card.</p>
     <div class="disc"><strong>Disclaimer:</strong> This is a static demo snapshot built for study and portfolio purposes. It is not a live genebank, it is not connected to Genesys, and seed cannot be ordered through it. Where a genebank record shows no value, the field is shown as “Not recorded” — values are never estimated or invented.</div>
   </section>
