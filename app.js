@@ -86,9 +86,8 @@ function renderCards(){
         ${hasCoords(r) ? '<span class="badge">📍 mapped</span>' : ''}
         ${hasRes(r) ? '<span class="badge res">Resistance evidence</span>' : ''}
       </div>
-    </div>`).join("") || '<p>No accessions match these filters. <button type="button" class="reset-empty">Reset filters</button></p>';
-  const emptyBtn = document.querySelector(".reset-empty");
-  if(emptyBtn) emptyBtn.addEventListener("click", resetFilters);
+    </div>`).join("");
+  document.getElementById("empty-state").hidden = list.length > 0;
 }
 window.resetFilters = function(){
   $("#q").value = "";
@@ -98,9 +97,7 @@ window.resetFilters = function(){
   renderCards();
 };
 document.getElementById("f-reset").addEventListener("click", resetFilters);
-document.getElementById("cards").addEventListener("click", function(e){
-  if(e.target.closest(".reset-empty")) resetFilters();
-});
+document.getElementById("f-reset-empty").addEventListener("click", resetFilters);
 ["q","f-lineage","f-country","f-inst","f-sort","f-coords","f-res"].forEach(id=>{
   document.getElementById(id).addEventListener("input", renderCards);
   document.getElementById(id).addEventListener("change", renderCards);
